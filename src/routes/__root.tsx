@@ -17,6 +17,7 @@ import { AppFooter } from "@/components/layout/AppFooter";
 import { BackgroundGlow } from "@/components/layout/BackgroundGlow";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { themeBootstrap } from "@/lib/theme";
 
 function NotFoundComponent() {
   return (
@@ -123,8 +124,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="dark" className="dark" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
         <HeadContent />
       </head>
       <body>

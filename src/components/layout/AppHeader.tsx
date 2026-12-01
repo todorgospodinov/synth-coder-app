@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { HeaderAuth } from "./HeaderAuth";
+import { ThemeToggle } from "./ThemeToggle";
 
 type NavItem = { label: string; to?: "/" | "/python" | "/java" | "/sql" };
 
@@ -28,10 +29,10 @@ function Logo() {
 export function AppHeader() {
   return (
     <header className="sticky top-4 z-20 mx-auto w-[min(1120px,92%)] rise">
-      <div className="flex items-center justify-between rounded-2xl border border-border bg-card px-5 py-3 shadow-glass backdrop-blur-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-3 shadow-glass backdrop-blur-xl">
         <Logo />
 
-        <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
+        <nav className="hidden items-center gap-4 text-sm text-muted-foreground md:flex lg:gap-8">
           {NAV_ITEMS.map((item) =>
             item.to ? (
               <Link
@@ -55,7 +56,10 @@ export function AppHeader() {
           )}
         </nav>
 
-        <HeaderAuth />
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <ThemeToggle />
+          <HeaderAuth />
+        </div>
       </div>
     </header>
   );

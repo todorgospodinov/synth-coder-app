@@ -11,6 +11,8 @@
 
 ## Architecture decisions
 
+- **Manual color mode** uses semantic light/dark tokens, a header toggle and a pre-paint localStorage bootstrap; never consult system color preferences, so the visitor's explicit choice persists independently of the browser.
+
 - **App shell in `src/routes/__root.tsx`** renders `BackgroundGlow`, `AppHeader`, `<Outlet />`, `AppFooter` around every route; shell pieces live as modular components in `src/components/layout/` — keeps pages focused on content and the chrome consistent.
 - **Design system only in `src/styles.css`** ("Cool glass depth": dark navy, indigo `--primary`, cyan `--accent`, violet `--violet`, frosted `--card`; Sora + JetBrains Mono loaded via `<link>` in `__root`). Never hardcode colors in components.
 - **Multi-page structure**: each screen is its own route file under `src/routes/` (TanStack file-based routing); no SPA page-switcher.
