@@ -43,6 +43,13 @@
       "when": 1793794687787,
       "tag": "0005_task_language_sql",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796421223440,
+      "tag": "0006_protect_admin_bootstrap",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_bootstrap: {
+        Row: {
+          admin_exists: boolean
+          checked_at: string | null
+          claimed: boolean
+          id: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          admin_exists?: boolean
+          checked_at?: string | null
+          claimed?: boolean
+          id?: boolean
+        }
+        Update: {
+          admin_exists?: boolean
+          checked_at?: string | null
+          claimed?: boolean
+          id?: boolean
+        }
+        Relationships: []
+      }
       tasks: {
         Row: {
           author_id: string | null
@@ -59,7 +81,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_admin_bootstrap: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

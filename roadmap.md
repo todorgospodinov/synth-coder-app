@@ -1,5 +1,14 @@
 # Tasks
 
+## Requested audit fixes
+- [ ] Phase 1: protect first-admin setup; enforce task ownership; resolve every returned author.
+- [ ] Phase 2: task-bound AI checks, validated replies, safe errors and input limits.
+- [ ] Phase 2 limit: waiting for approval of database-backed rate limiting.
+- [ ] Phase 3: private solved-task records, badges and progress count.
+- [ ] Phase 4: worker-based Python/SQL with Stop and timeout; Java long-run guard.
+- [ ] Phase 5: retire deprecated publication field and improve search indexing.
+- [ ] Phase 6: shared passwords, consistency, tests, architecture and verification documentation.
+
 - [x] Add and verify a persistent manual light/dark toggle in the header, independent of browser preferences.
 
 - [x] Remove the default favicon asset and shared favicon reference without adding a replacement.
