@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { hasAdminClaim, scopeOwnedTask } from "./access-rules";
 
 export type TaskStatus = "for_review" | "published" | "rejected";
 export type OwnedTask = { id: string; title: string; statement: string; status: TaskStatus; created_at: string; author_id: string | null; language: string };
@@ -49,11 +50,19 @@ export const adminListTasks = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<(OwnedTask & { author_email: string | null })[]> => {
     assertAdmin(context.claims);
     // RLS "Admins read all tasks" (JWT app_metadata.is_admin) lets the admin's own session see every row.
-    const { data, error } = await context.supabase.from("tasks").select(COLS).order("created_at", { ascending: false });
+    const { data, error } = await context.supabase.from("tasks").select(COLS).order("created_at", { ascending: false }).limit(1000);
     if (error) throw new Error("Could not load tasks.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: users } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
-    const emails = new Map((users?.users ?? []).map((u) => [u.id, u.email ?? null]));
+    const authorIds = [...new Set((data ?? []).flatMap((t) => t.author_id ? [t.author_id] : []))];
+    const emails = new Map<string, string | null>();
+    // Bounded batches resolve only authors of returned tasks, including users beyond the first 1000.
+    for (let i = 0; i < authorIds.length; i += 10) {
+      await Promise.all(authorIds.slice(i, i + 10).map(async (id) => {
+        const { data: author, error: authorError } = await supabaseAdmin.auth.admin.getUserById(id);
+        if (authorError) throw new Error("Could not load task authors.");
+        emails.set(id, author.user?.email ?? null);
+      }));
+    }
     return (data as OwnedTask[]).map((t) => ({ ...t, author_email: t.author_id ? emails.get(t.author_id) ?? null : null }));
   });
 
@@ -86,10 +95,10 @@ export const getMyTask = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { data: row, error } = await context.supabase
-      .from("tasks").select("id, title, statement, code, status, author_id, language").eq("id", data.id).maybeSingle();
+    const query = context.supabase.from("tasks").select("id, title, statement, code, status, author_id, language").eq("id", data.id);
+    const { data: row, error } = await scopeOwnedTask(query, context.userId, context.claims).maybeSingle();
     if (error) throw new Error("Could not load the task.");
-    if (!row) throw new Error("Task not found.");
+    if (!row || (!hasAdminClaim(context.claims) && row.author_id !== context.userId)) throw new Error("Task not found.");
     return row;
   });
 

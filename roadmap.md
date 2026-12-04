@@ -1,6 +1,8 @@
 # Tasks
 
 ## Requested audit fixes
+- [ ] Legal request: bilingual legal pages, footer language switcher, self-hosted fonts, essential-storage notice and registration transparency.
+- [ ] Legal request: account export/deletion, task reports/moderation/rejection reasons, sitemap, placeholder inventory and lawyer-review reminder.
 - [ ] Phase 1: protect first-admin setup; enforce task ownership; resolve every returned author.
 - [ ] Phase 2: task-bound AI checks, validated replies, safe errors and input limits.
 - [ ] Phase 2 limit: waiting for approval of database-backed rate limiting.

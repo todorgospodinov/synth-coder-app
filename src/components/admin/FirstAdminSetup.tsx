@@ -8,6 +8,7 @@ import { FormError } from "@/components/auth/AuthCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MIN_PASSWORD_LENGTH } from "@/lib/access-rules";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 /** Shows "Create Admin User" only until the first admin exists. */
@@ -20,6 +21,7 @@ export function FirstAdminSetup() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [setupToken, setSetupToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -28,10 +30,12 @@ export function FirstAdminSetup() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (password.length < 8) return setError("Password must be at least 8 characters.");
+    if (password.length < MIN_PASSWORD_LENGTH) return setError("Password must be at least 8 characters.");
     setBusy(true);
     try {
-      await create({ data: { fullName, email, password } });
+      await create({ data: { fullName, email, password, setupToken } });
+      setSetupToken("");
+      setPassword("");
       toast.success("Admin created. You can now sign in with it.");
       setOpen(false);
       qc.setQueryData(["admin-setup"], { adminExists: true });
@@ -56,6 +60,10 @@ export function FirstAdminSetup() {
           </DialogHeader>
           <form onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-1.5">
+              <Label htmlFor="a-token">Setup token</Label>
+              <Input id="a-token" type="password" autoComplete="off" required maxLength={1024} value={setupToken} onChange={(e) => setSetupToken(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
               <Label htmlFor="a-name">Full name</Label>
               <Input id="a-name" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
@@ -65,7 +73,7 @@ export function FirstAdminSetup() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="a-pass">Password</Label>
-              <Input id="a-pass" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Input id="a-pass" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             <FormError message={error} />
             <Button type="submit" className="w-full" disabled={busy}>
